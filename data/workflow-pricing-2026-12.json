@@ -1,0 +1,731 @@
+{
+  "dataset_version": "2026-12-12",
+  "currency": "USD",
+  "source_note": "Verified public late-2026 list pricing for Zapier, Make.com, n8n Cloud, n8n Self-Hosted (Vultr High Frequency & Hetzner Cloud), Activepieces, Pipedream Connect, Gumloop, and Microsoft Power Automate.",
+  "platforms": [
+    {
+      "slug": "n8n-self-hosted-vultr",
+      "name": "n8n Self-Hosted (Vultr NVMe)",
+      "short_name": "n8n (Vultr VPS)",
+      "category": "Self-Hosted",
+      "billing_unit": "vps_tier",
+      "billing_label": "Unlimited runs (VPS tier)",
+      "open_source": true,
+      "license": "Sustainable Use (Fair-Code)",
+      "self_hosted": true,
+      "ai_multiplier": 0.0,
+      "polling_tax": false,
+      "step_multiplier": false,
+      "free_allowance": 0,
+      "headline": "$0 software + $6–$48/mo NVMe VPS",
+      "tiers": [
+        {
+          "max_runs": 5000,
+          "annual": 6.0,
+          "monthly": 6.0,
+          "spec": "1 vCPU / 1 GB RAM / 32 GB NVMe (SQLite)"
+        },
+        {
+          "max_runs": 25000,
+          "annual": 12.0,
+          "monthly": 12.0,
+          "spec": "1 vCPU / 2 GB RAM / 64 GB NVMe (Postgres 16)"
+        },
+        {
+          "max_runs": 120000,
+          "annual": 24.0,
+          "monthly": 24.0,
+          "spec": "2 vCPU / 4 GB RAM / 128 GB NVMe (Postgres + Redis Queue)"
+        },
+        {
+          "max_runs": 500000,
+          "annual": 48.0,
+          "monthly": 48.0,
+          "spec": "3 vCPU / 8 GB RAM / 256 GB NVMe (4x Queue Workers)"
+        },
+        {
+          "max_runs": 2000000,
+          "annual": 96.0,
+          "monthly": 96.0,
+          "spec": "4 vCPU / 16 GB RAM / 512 GB NVMe (High-Concurrency Cluster)"
+        }
+      ],
+      "overage_per_unit": 0.0,
+      "affiliate_key": "vultr",
+      "pros": [
+        "Zero per-task or per-step tax — 50-step AI agent loops cost the exact same $12–$24/mo as 2-step webhooks",
+        "32 global Vultr regions with 3GHz+ High Frequency NVMe and $300 free credit for new accounts",
+        "Native Postgres 16 + Redis Queue Mode scales horizontally with docker compose --scale n8n-worker=N",
+        "Full data residency — API keys, PII, and customer payloads stay on your own server"
+      ],
+      "cons": [
+        "You own Docker upgrades, TLS renewal (automated via Caddy), and Postgres backups",
+        "SSO/SAML, multiple environments, and Git sync require paid n8n Business/Enterprise license"
+      ],
+      "best_for": "High-volume SaaS teams, agencies, and AI agent builders running 5K–500K+ workflows/month who want predictable $12–$48/mo flat bills."
+    },
+    {
+      "slug": "n8n-self-hosted-hetzner",
+      "name": "n8n Self-Hosted (Hetzner Budget VPS)",
+      "short_name": "n8n (Hetzner VPS)",
+      "category": "Self-Hosted",
+      "billing_unit": "vps_tier",
+      "billing_label": "Unlimited runs (Budget VPS)",
+      "open_source": true,
+      "license": "Sustainable Use (Fair-Code)",
+      "self_hosted": true,
+      "ai_multiplier": 0.0,
+      "polling_tax": false,
+      "step_multiplier": false,
+      "free_allowance": 0,
+      "headline": "$0 software + $5–$20/mo VPS",
+      "tiers": [
+        {
+          "max_runs": 25000,
+          "annual": 5.0,
+          "monthly": 5.0,
+          "spec": "2 vCPU / 4 GB RAM (CX22 · EU/US)"
+        },
+        {
+          "max_runs": 120000,
+          "annual": 10.0,
+          "monthly": 10.0,
+          "spec": "4 vCPU / 8 GB RAM (CX32 · Postgres + Redis)"
+        },
+        {
+          "max_runs": 500000,
+          "annual": 19.0,
+          "monthly": 19.0,
+          "spec": "8 vCPU / 16 GB RAM (CX42 · Multi-Worker Queue)"
+        },
+        {
+          "max_runs": 2000000,
+          "annual": 36.0,
+          "monthly": 36.0,
+          "spec": "16 vCPU / 32 GB RAM (CX52 · Heavy Cluster)"
+        }
+      ],
+      "overage_per_unit": 0.0,
+      "affiliate_key": "",
+      "pros": [
+        "Lowest raw European & US-East compute price-to-RAM ratio on the market (~$5/mo for 4 GB RAM)",
+        "Generous 20 TB included outbound traffic in EU regions (1–2 TB in US/SG)",
+        "Same zero-step-tax n8n Community Docker stack with PostgreSQL + Redis Queue Mode"
+      ],
+      "cons": [
+        "Strict KYC account verification can reject new signups outside Europe/North America",
+        "Far fewer global edge regions than Vultr (6 vs 32 locations) and no $300 starter test credit"
+      ],
+      "best_for": "EU/US indie hackers and DevOps engineers optimizing for absolute rock-bottom server cost."
+    },
+    {
+      "slug": "activepieces-self-hosted",
+      "name": "Activepieces Self-Hosted (MIT)",
+      "short_name": "Activepieces (MIT VPS)",
+      "category": "Self-Hosted",
+      "billing_unit": "vps_tier",
+      "billing_label": "Unlimited runs (MIT + VPS)",
+      "open_source": true,
+      "license": "MIT License (Permissive)",
+      "self_hosted": true,
+      "ai_multiplier": 0.0,
+      "polling_tax": false,
+      "step_multiplier": false,
+      "free_allowance": 0,
+      "headline": "$0 MIT license + $12–$24/mo VPS",
+      "tiers": [
+        {
+          "max_runs": 20000,
+          "annual": 12.0,
+          "monthly": 12.0,
+          "spec": "1 vCPU / 2 GB RAM (Docker + Postgres + Redis)"
+        },
+        {
+          "max_runs": 120000,
+          "annual": 24.0,
+          "monthly": 24.0,
+          "spec": "2 vCPU / 4 GB RAM (Production Queue)"
+        },
+        {
+          "max_runs": 500000,
+          "annual": 48.0,
+          "monthly": 48.0,
+          "spec": "3 vCPU / 8 GB RAM (Multi-Worker)"
+        }
+      ],
+      "overage_per_unit": 0.0,
+      "affiliate_key": "vultr",
+      "pros": [
+        "True permissive MIT license — safer than Fair-Code if you embed or resell workflow automation inside a commercial SaaS",
+        "Clean TypeScript piece architecture with fast Zapier-like visual UX for non-technical teammates",
+        "Zero per-task or per-step billing once hosted on your own $12–$24/mo VPS"
+      ],
+      "cons": [
+        "Smaller native integration catalog (~250+ pieces) than Zapier (7,000+) or n8n (400+ nodes)",
+        "Fewer advanced LangChain/AI-agent branching primitives than n8n"
+      ],
+      "best_for": "SaaS startups needing a permissive MIT license (no Sustainable Use restrictions) with a simple Zapier-style UI."
+    },
+    {
+      "slug": "n8n-cloud",
+      "name": "n8n Cloud (Starter / Pro / Business)",
+      "short_name": "n8n Cloud",
+      "category": "Execution-Based",
+      "billing_unit": "executions",
+      "billing_label": "Per workflow execution (unlimited steps)",
+      "open_source": true,
+      "license": "Managed Cloud",
+      "self_hosted": false,
+      "ai_multiplier": 0.0,
+      "polling_tax": false,
+      "step_multiplier": false,
+      "free_allowance": 0,
+      "headline": "$20/mo (2.5K execs) · $50/mo (10K execs)",
+      "tiers": [
+        {
+          "max_runs": 2500,
+          "annual": 20.0,
+          "monthly": 24.0,
+          "spec": "Starter (2,500 executions · 5 concurrent)"
+        },
+        {
+          "max_runs": 10000,
+          "annual": 50.0,
+          "monthly": 60.0,
+          "spec": "Pro (10,000 executions · 50 concurrent)"
+        },
+        {
+          "max_runs": 40000,
+          "annual": 120.0,
+          "monthly": 144.0,
+          "spec": "Pro + Extra Execution Packs (~40K execs)"
+        },
+        {
+          "max_runs": 100000,
+          "annual": 333.0,
+          "monthly": 400.0,
+          "spec": "Startup / Scaled Cloud Tier"
+        },
+        {
+          "max_runs": 250000,
+          "annual": 667.0,
+          "monthly": 800.0,
+          "spec": "Business Tier (SSO, Git, Environments)"
+        }
+      ],
+      "overage_per_unit": 0.004,
+      "affiliate_key": "",
+      "pros": [
+        "Charges per workflow execution rather than per step — a 15-step workflow still counts as 1 execution",
+        "Zero Docker or Linux server maintenance; official managed backups, upgrades, and OAuth helpers",
+        "Cheaper than Zapier by 60%–85% for multi-step workflows without touching a terminal"
+      ],
+      "cons": [
+        "Steep jump from Pro ($50/mo for 10K execs) once volume exceeds 40K+ monthly executions",
+        "Community npm nodes and custom local binaries are restricted compared to self-hosted Docker"
+      ],
+      "best_for": "Teams wanting n8n's step-unlimited execution pricing with zero DevOps overhead under 10K runs/month."
+    },
+    {
+      "slug": "activepieces-cloud",
+      "name": "Activepieces Cloud (Plus / Team)",
+      "short_name": "Activepieces Cloud",
+      "category": "Execution-Based",
+      "billing_unit": "executions",
+      "billing_label": "Flow credits ($20/10K + $0.007 overage)",
+      "open_source": true,
+      "license": "Managed Cloud",
+      "self_hosted": false,
+      "ai_multiplier": 1.0,
+      "polling_tax": false,
+      "step_multiplier": false,
+      "free_allowance": 1000,
+      "headline": "$0 (1K) · $20/mo (10K) · $200/mo (50K)",
+      "tiers": [
+        {
+          "max_runs": 1000,
+          "annual": 0.0,
+          "monthly": 0.0,
+          "spec": "Free Cloud (1,000 credits · 5 users)"
+        },
+        {
+          "max_runs": 10000,
+          "annual": 20.0,
+          "monthly": 20.0,
+          "spec": "Plus (10,000 credits · 5 users)"
+        },
+        {
+          "max_runs": 50000,
+          "annual": 200.0,
+          "monthly": 200.0,
+          "spec": "Team (50,000 credits · 25 users · SSO)"
+        }
+      ],
+      "overage_per_unit": 0.007,
+      "affiliate_key": "",
+      "pros": [
+        "Generous $20/mo flat Plus tier includes 10,000 flow runs and 5 team seats",
+        "Smooth zero-lock-in escape hatch to self-hosted MIT Docker if credit bills grow",
+        "Transparent $0.007/credit overage prevents sudden workflow halts"
+      ],
+      "cons": [
+        "AI steps consume additional credits beyond base flow runs",
+        "Big jump from Plus ($20/mo) to Team ($200/mo) when crossing 10K–35K runs"
+      ],
+      "best_for": "Small teams (2–5 users) running 1K–10K flows/month who want managed simplicity at $20/mo flat."
+    },
+    {
+      "slug": "make-core",
+      "name": "Make.com Core",
+      "short_name": "Make Core",
+      "category": "Task / Credit SaaS",
+      "billing_unit": "make_credits",
+      "billing_label": "Per module + polling check (max 300K)",
+      "open_source": false,
+      "license": "Proprietary SaaS",
+      "self_hosted": false,
+      "ai_multiplier": 1.0,
+      "polling_tax": true,
+      "step_multiplier": true,
+      "free_allowance": 1000,
+      "headline": "$11/mo (10K) · $37/mo (40K) · $107/mo (150K)",
+      "tiers": [
+        {
+          "max_runs": 1000,
+          "annual": 0.0,
+          "monthly": 0.0,
+          "spec": "Free (1,000 credits · 2 scenarios · 15-min interval)"
+        },
+        {
+          "max_runs": 10000,
+          "annual": 11.0,
+          "monthly": 16.0,
+          "spec": "Core 10K credits (1-min interval)"
+        },
+        {
+          "max_runs": 20000,
+          "annual": 21.0,
+          "monthly": 28.0,
+          "spec": "Core 20K credits"
+        },
+        {
+          "max_runs": 40000,
+          "annual": 37.0,
+          "monthly": 46.0,
+          "spec": "Core 40K credits"
+        },
+        {
+          "max_runs": 80000,
+          "annual": 68.0,
+          "monthly": 85.0,
+          "spec": "Core 80K credits"
+        },
+        {
+          "max_runs": 150000,
+          "annual": 107.0,
+          "monthly": 134.0,
+          "spec": "Core 150K credits"
+        },
+        {
+          "max_runs": 300000,
+          "annual": 205.0,
+          "monthly": 256.0,
+          "spec": "Core 300K credits (Core plan ceiling)"
+        }
+      ],
+      "overage_per_unit": 0.0011,
+      "max_cap": 300000,
+      "affiliate_key": "",
+      "pros": [
+        "70%–85% cheaper than Zapier at equivalent multi-step volumes ($11/mo vs $129/mo at 10K)",
+        "Visual canvas with routers, iterators, aggregators, and 1-minute scheduling on Core",
+        "Over 2,000 pre-built SaaS integrations with polished OAuth flows"
+      ],
+      "cons": [
+        "Every polling interval check consumes 1 credit even when 0 new records exist (43,200 credits/mo per 1-min poller!)",
+        "Core tier caps at 300,000 credits/month — heavier volumes force an upgrade to Pro or Teams"
+      ],
+      "best_for": "No-code operators and agencies migrating off Zapier who want a hosted visual builder at 1/5th the price."
+    },
+    {
+      "slug": "make-pro",
+      "name": "Make.com Pro",
+      "short_name": "Make Pro",
+      "category": "Task / Credit SaaS",
+      "billing_unit": "make_credits",
+      "billing_label": "Per module + polling check (up to 1M+)",
+      "open_source": false,
+      "license": "Proprietary SaaS",
+      "self_hosted": false,
+      "ai_multiplier": 1.0,
+      "polling_tax": true,
+      "step_multiplier": true,
+      "free_allowance": 0,
+      "headline": "$20/mo (10K) · $67/mo (40K) · $166/mo (150K)",
+      "tiers": [
+        {
+          "max_runs": 10000,
+          "annual": 20.0,
+          "monthly": 28.0,
+          "spec": "Pro 10K credits (Priority execution + Custom vars)"
+        },
+        {
+          "max_runs": 40000,
+          "annual": 67.0,
+          "monthly": 84.0,
+          "spec": "Pro 40K credits"
+        },
+        {
+          "max_runs": 150000,
+          "annual": 166.0,
+          "monthly": 208.0,
+          "spec": "Pro 150K credits"
+        },
+        {
+          "max_runs": 500000,
+          "annual": 425.0,
+          "monthly": 531.0,
+          "spec": "Pro 500K credits"
+        },
+        {
+          "max_runs": 1000000,
+          "annual": 775.0,
+          "monthly": 969.0,
+          "spec": "Pro 1M credits"
+        }
+      ],
+      "overage_per_unit": 0.0008,
+      "affiliate_key": "",
+      "pros": [
+        "Unlocks priority execution, custom variables, and full-text execution log search",
+        "Scales smoothly past 300K up to 1M+ monthly credits without enterprise sales calls"
+      ],
+      "cons": [
+        "Iterator loops over 100-row arrays burn 100+ credits per run — rapidly crossing $425–$775/mo",
+        "Still suffers from polling-trigger credit drain if webhooks aren't supported by source apps"
+      ],
+      "best_for": "Growing ops teams running 40K–500K operations/month who need log search and priority queues without self-hosting."
+    },
+    {
+      "slug": "zapier-professional",
+      "name": "Zapier Professional (1 User)",
+      "short_name": "Zapier Pro",
+      "category": "Task / Credit SaaS",
+      "billing_unit": "zapier_tasks",
+      "billing_label": "Per action step (AI steps 3x)",
+      "open_source": false,
+      "license": "Proprietary SaaS",
+      "self_hosted": false,
+      "ai_multiplier": 3.0,
+      "polling_tax": false,
+      "step_multiplier": true,
+      "free_allowance": 100,
+      "headline": "$19.99 (750) · $129 (10K) · $289 (50K) · $489 (100K)",
+      "tiers": [
+        {
+          "max_runs": 100,
+          "annual": 0.0,
+          "monthly": 0.0,
+          "spec": "Free (100 tasks · 2-step Zaps only)"
+        },
+        {
+          "max_runs": 750,
+          "annual": 19.99,
+          "monthly": 29.99,
+          "spec": "Professional 750 tasks"
+        },
+        {
+          "max_runs": 1500,
+          "annual": 39.0,
+          "monthly": 58.5,
+          "spec": "Professional 1,500 tasks"
+        },
+        {
+          "max_runs": 2000,
+          "annual": 49.0,
+          "monthly": 73.5,
+          "spec": "Professional 2,000 tasks"
+        },
+        {
+          "max_runs": 5000,
+          "annual": 89.0,
+          "monthly": 133.5,
+          "spec": "Professional 5,000 tasks"
+        },
+        {
+          "max_runs": 10000,
+          "annual": 129.0,
+          "monthly": 193.5,
+          "spec": "Professional 10,000 tasks"
+        },
+        {
+          "max_runs": 20000,
+          "annual": 189.0,
+          "monthly": 283.5,
+          "spec": "Professional 20,000 tasks"
+        },
+        {
+          "max_runs": 50000,
+          "annual": 289.0,
+          "monthly": 433.5,
+          "spec": "Professional 50,000 tasks"
+        },
+        {
+          "max_runs": 100000,
+          "annual": 489.0,
+          "monthly": 733.5,
+          "spec": "Professional 100,000 tasks"
+        },
+        {
+          "max_runs": 200000,
+          "annual": 769.0,
+          "monthly": 1149.0,
+          "spec": "Professional 200,000 tasks"
+        },
+        {
+          "max_runs": 300000,
+          "annual": 1069.0,
+          "monthly": 1599.0,
+          "spec": "Professional 300,000 tasks"
+        },
+        {
+          "max_runs": 500000,
+          "annual": 1499.0,
+          "monthly": 2199.0,
+          "spec": "Professional 500,000 tasks"
+        },
+        {
+          "max_runs": 1000000,
+          "annual": 2199.0,
+          "monthly": 3299.0,
+          "spec": "Professional 1,000,000 tasks"
+        }
+      ],
+      "overage_per_unit": 0.0028,
+      "affiliate_key": "",
+      "pros": [
+        "Largest app ecosystem on earth (7,000+ native integrations) — zero webhook wrangling for niche SaaS",
+        "Triggers, Filters, Paths, and Formatter steps cost 0 tasks (unlike Make's module/polling credit tax)",
+        "Fastest time-to-first-workflow for non-technical marketers and solo founders"
+      ],
+      "cons": [
+        "Extreme task-tier bill shock: 50K tasks costs $289/mo annual ($433.50/mo monthly) — 24x–36x more than a $12 n8n VPS",
+        "Premium AI steps multiply task consumption 3x–5x per run",
+        "Single-user seat limit; shared folders/connections force an upgrade to Zapier Team"
+      ],
+      "best_for": "Low-volume (<2,000 tasks/mo) solo operators who rely on obscure long-tail SaaS integrations."
+    },
+    {
+      "slug": "zapier-team",
+      "name": "Zapier Team (Up to 25 Users)",
+      "short_name": "Zapier Team",
+      "category": "Task / Credit SaaS",
+      "billing_unit": "zapier_tasks",
+      "billing_label": "Per action step (25 users · SSO)",
+      "open_source": false,
+      "license": "Proprietary SaaS",
+      "self_hosted": false,
+      "ai_multiplier": 3.0,
+      "polling_tax": false,
+      "step_multiplier": true,
+      "free_allowance": 0,
+      "headline": "$69 (2K) · $169 (10K) · $399 (50K) · $599 (100K)",
+      "tiers": [
+        {
+          "max_runs": 2000,
+          "annual": 69.0,
+          "monthly": 103.5,
+          "spec": "Team 2,000 tasks (25 users)"
+        },
+        {
+          "max_runs": 5000,
+          "annual": 119.0,
+          "monthly": 178.5,
+          "spec": "Team 5,000 tasks"
+        },
+        {
+          "max_runs": 10000,
+          "annual": 169.0,
+          "monthly": 253.5,
+          "spec": "Team 10,000 tasks"
+        },
+        {
+          "max_runs": 20000,
+          "annual": 249.0,
+          "monthly": 373.5,
+          "spec": "Team 20,000 tasks"
+        },
+        {
+          "max_runs": 50000,
+          "annual": 399.0,
+          "monthly": 598.5,
+          "spec": "Team 50,000 tasks"
+        },
+        {
+          "max_runs": 100000,
+          "annual": 599.0,
+          "monthly": 898.5,
+          "spec": "Team 100,000 tasks"
+        },
+        {
+          "max_runs": 200000,
+          "annual": 999.0,
+          "monthly": 1499.0,
+          "spec": "Team 200,000 tasks"
+        },
+        {
+          "max_runs": 300000,
+          "annual": 1199.0,
+          "monthly": 1799.0,
+          "spec": "Team 300,000 tasks"
+        },
+        {
+          "max_runs": 500000,
+          "annual": 1799.0,
+          "monthly": 2699.0,
+          "spec": "Team 500,000 tasks"
+        },
+        {
+          "max_runs": 1000000,
+          "annual": 2499.0,
+          "monthly": 3749.0,
+          "spec": "Team 1,000,000 tasks"
+        }
+      ],
+      "overage_per_unit": 0.0032,
+      "affiliate_key": "",
+      "pros": [
+        "Shared workspaces, shared app connections, granular folder permissions, and SAML SSO for 25 users",
+        "Zero server maintenance with premier support and 1-minute polling speed"
+      ],
+      "cons": [
+        "Costs $4,788–$7,188/year (annual) or up to $10,782/year (monthly) at 50K–100K tasks",
+        "Paying $399–$599/mo for simple webhook routing is the #1 driver of migrations to self-hosted n8n"
+      ],
+      "best_for": "Mid-market non-engineering departments with high budget tolerance who prioritize shared Zapier UX."
+    },
+    {
+      "slug": "pipedream-connect",
+      "name": "Pipedream (Connect Startup)",
+      "short_name": "Pipedream",
+      "category": "Task / Credit SaaS",
+      "billing_unit": "pipedream_credits",
+      "billing_label": "Compute credits (30s/256MB · Workflows sunsetting)",
+      "open_source": false,
+      "license": "Proprietary SaaS",
+      "self_hosted": false,
+      "ai_multiplier": 1.0,
+      "polling_tax": false,
+      "step_multiplier": false,
+      "free_allowance": 500,
+      "headline": "$99/mo ann ($150 mo) · 10K credits · Workflows sunsetting",
+      "tiers": [
+        {
+          "max_runs": 500,
+          "annual": 0.0,
+          "monthly": 0.0,
+          "spec": "Free Dev (limited testing credits)"
+        },
+        {
+          "max_runs": 10000,
+          "annual": 99.0,
+          "monthly": 150.0,
+          "spec": "Startup (10,000 credits · 100 external users)"
+        }
+      ],
+      "overage_per_unit": 0.012,
+      "affiliate_key": "",
+      "pros": [
+        "First-class Node.js / Python code steps and managed OAuth for embedded customer integrations (Pipedream Connect)",
+        "Charges per 30s compute block rather than per simple step"
+      ],
+      "cons": [
+        "Legacy standalone Pipedream Workflows are sunsetting as Pipedream pivots to embedded Connect",
+        "Entry paid plan jumped to $99/mo annual ($150/mo monthly) with steep $0.012/credit overages"
+      ],
+      "best_for": "SaaS product teams embedding customer-facing OAuth connectors; internal workflow users should migrate to self-hosted n8n."
+    },
+    {
+      "slug": "gumloop-pro",
+      "name": "Gumloop Pro (AI Workflows)",
+      "short_name": "Gumloop Pro",
+      "category": "AI-Native",
+      "billing_unit": "gumloop_credits",
+      "billing_label": "$37/mo (20K credits) + AI compute/orchestration",
+      "open_source": false,
+      "license": "Proprietary SaaS",
+      "self_hosted": false,
+      "ai_multiplier": 4.0,
+      "polling_tax": false,
+      "step_multiplier": true,
+      "free_allowance": 0,
+      "headline": "$37/mo (20K credits · $0.005/credit + 8%–16% AI fee)",
+      "tiers": [
+        {
+          "max_runs": 20000,
+          "annual": 37.0,
+          "monthly": 37.0,
+          "spec": "Pro (20,000 credits · unlimited seats)"
+        }
+      ],
+      "overage_per_unit": 0.005,
+      "affiliate_key": "",
+      "pros": [
+        "Built specifically for unstructured AI research, web scraping, and document extraction agents",
+        "Unlimited team seats and concurrent runs included in the $37/mo Pro tier"
+      ],
+      "cons": [
+        "No permanent free tier (14-day trial only) and charges 8%–16% orchestration markup on LLM token spend",
+        "Active compute (5 credits/min) + per-tool credits make high-volume deterministic CRUD workflows expensive"
+      ],
+      "best_for": "Growth and GTM teams running AI web-research agents who don't want to manage LLM keys or Docker."
+    },
+    {
+      "slug": "power-automate",
+      "name": "Microsoft Power Automate",
+      "short_name": "Power Automate",
+      "category": "Task / Credit SaaS",
+      "billing_unit": "power_seats",
+      "billing_label": "$15/user (Premium) or $150/bot (Unattended)",
+      "open_source": false,
+      "license": "Proprietary Enterprise",
+      "self_hosted": false,
+      "ai_multiplier": 1.0,
+      "polling_tax": false,
+      "step_multiplier": false,
+      "free_allowance": 0,
+      "headline": "$15/user/mo Premium · $150/bot/mo Process",
+      "tiers": [
+        {
+          "max_runs": 40000,
+          "annual": 15.0,
+          "monthly": 15.0,
+          "spec": "Premium (1 user · 40K daily req limit · attended)"
+        },
+        {
+          "max_runs": 250000,
+          "annual": 150.0,
+          "monthly": 150.0,
+          "spec": "Process Bot (Unattended capacity · 250K/24h)"
+        },
+        {
+          "max_runs": 1000000,
+          "annual": 215.0,
+          "monthly": 215.0,
+          "spec": "Hosted Process (Includes Microsoft Azure VM)"
+        }
+      ],
+      "overage_per_unit": 0.0,
+      "affiliate_key": "",
+      "pros": [
+        "Flat $15/user/mo Premium is remarkably cheap if your company already lives inside Microsoft 365 & Azure",
+        "Native Windows desktop RPA plus enterprise DLP and Entra ID governance out of the box"
+      ],
+      "cons": [
+        "Clunky developer ergonomics and slow non-Microsoft API connectors compared to n8n or Make",
+        "Unattended org-wide webhook bots jump immediately to $150–$215/bot/month"
+      ],
+      "best_for": "Enterprise Microsoft 365 shops automating SharePoint, Teams, Excel, and legacy Windows desktop apps."
+    }
+  ]
+}
