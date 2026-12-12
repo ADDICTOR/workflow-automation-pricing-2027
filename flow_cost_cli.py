@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 flow_cost_cli.py — Zero-Dependency 2027 Workflow Automation Cost Calculator
-& Production n8n Docker Compose Generator (MIT License · https://calcflows.com)
+& Production n8n Docker Compose Generator (MIT License · https://calcruns.com)
 
 Compare real monthly & annual bills across 12 late-2026 workflow automation stacks:
   n8n Self-Hosted (Hetzner / Vultr NVMe), Activepieces Self-Hosted (MIT),
@@ -61,7 +61,7 @@ def calc_platform_cost(
     include_ops: bool = False,
     all_platforms: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
-    """Exact monthly USD workflow cost math — mirrors CalcFlows web engine bit-for-bit."""
+    """Exact monthly USD workflow cost math — mirrors CalcRuns web engine bit-for-bit."""
     runs = max(100.0, float(runs))
     steps = max(1.0, float(steps))
     ai_steps = max(0.0, float(ai_steps))
@@ -337,8 +337,8 @@ def generate_n8n_stack(
         ])
 
     lines = [
-        f"# CalcFlows Production n8n Stack ({mode.upper()} + {proxy.upper()})",
-        f"# Generated locally — interactive version: https://calcflows.com/docker-compose-generator/",
+        f"# CalcRuns Production n8n Stack ({mode.upper()} + {proxy.upper()})",
+        f"# Generated locally — interactive version: https://calcruns.com/docker-compose-generator/",
         f"# Launch: docker compose up -d" + (f" --scale n8n-worker={workers}" if mode == "queue" else ""),
         "",
         "volumes:",
@@ -440,7 +440,7 @@ def generate_n8n_stack(
         ])
 
     env_lines = [
-        "# Generated locally via CalcFlows CLI (never uploaded)",
+        "# Generated locally via CalcRuns CLI (never uploaded)",
         f"N8N_DOMAIN={domain}",
         f"N8N_EMAIL={email}",
         f"GENERIC_TIMEZONE={tz}",
@@ -565,7 +565,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             json.dumps(
                 {
                     "updated": dataset.get("updated", "2026-12-12"),
-                    "source": "https://calcflows.com/workflow-pricing-2026-12.json",
+                    "source": "https://calcruns.com/workflow-pricing-2026-12.json",
                     "inputs": {
                         "runs": args.runs,
                         "steps": args.steps,
@@ -583,12 +583,12 @@ def main(argv: Optional[List[str]] = None) -> int:
         )
     else:
         print(
-            f"CalcFlows 2027 Benchmark ({fmt_int(args.runs)} runs/mo · {int(args.steps)} steps · "
+            f"CalcRuns 2027 Benchmark ({fmt_int(args.runs)} runs/mo · {int(args.steps)} steps · "
             f"{int(args.ai_steps)} AI steps · {'Webhooks' if args.webhooks else f'{int(args.poll)}x 5-min pollers'} · "
             f"{'Annual' if annual else 'Monthly'})\n"
         )
         print(render_table(rows, zap_base))
-        print("\nInteractive calculator & visual Docker Compose builder: https://calcflows.com/")
+        print("\nInteractive calculator & visual Docker Compose builder: https://calcruns.com/")
 
     if args.budget_monthly_usd is not None:
         breaches = [r for r in rows if r["monthly_usd"] > args.budget_monthly_usd]
