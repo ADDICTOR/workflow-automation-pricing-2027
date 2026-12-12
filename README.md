@@ -3,13 +3,13 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-blue.svg)](#quick-start)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-brightgreen.svg)](#quick-start)
-[![Live Calculator](https://img.shields.io/badge/Live%20Calculator-CalcFlows-c2410c.svg)](https://calcflows.com/)
+[![Live Calculator](https://img.shields.io/badge/Live%20Calculator-CalcRuns-c2410c.svg)](https://calcruns.com/)
 
 Open, version-controlled **late-2026 / 2027 workflow automation pricing JSON** and a zero-dependency Python CLI comparing **12 stacks** across execution-based, task-based, credit-based, and self-hosted VPS billing models — plus a local **production n8n `docker-compose.yml` + cryptographic `.env` + `Caddyfile` generator**.
 
-- **Interactive Web Calculator (44 pages)**: https://calcflows.com/ *(staging mirror: https://calcflows.pages.dev/)*
-- **Browser-Local n8n Docker Compose Generator**: https://calcflows.com/docker-compose-generator/
-- **Public Machine-Readable JSON Feed**: https://calcflows.com/workflow-pricing-2026-12.json
+- **Interactive Web Calculator (44 pages)**: https://calcruns.com/
+- **Browser-Local n8n Docker Compose Generator**: https://calcruns.com/docker-compose-generator/
+- **Public Machine-Readable JSON Feed**: https://calcruns.com/workflow-pricing-2026-12.json
 
 ---
 
