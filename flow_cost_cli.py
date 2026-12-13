@@ -372,11 +372,13 @@ def generate_n8n_stack(
             "  redis:",
             "    image: redis:7-alpine",
             "    restart: unless-stopped",
-            "    command: ['redis-server', '--requirepass', '${REDIS_PASSWORD}', '--appendonly', 'yes']",
+            "    environment:",
+            "      - REDISCLI_AUTH=${REDIS_PASSWORD}",
+            "    command: ['sh', '-c', 'exec redis-server --appendonly yes --requirepass \"$$REDISCLI_AUTH\"']",
             "    volumes:",
             "      - redis_storage:/data",
             "    healthcheck:",
-            "      test: ['CMD', 'redis-cli', '-a', '${REDIS_PASSWORD}', 'ping']",
+            "      test: ['CMD-SHELL', 'redis-cli ping | grep -q PONG']",
             "      interval: 5s",
             "      timeout: 5s",
             "      retries: 10",
@@ -386,7 +388,7 @@ def generate_n8n_stack(
 
     lines.extend([
         "  n8n:",
-        "    image: docker.n8n.io/n8nio/n8n:latest",
+        "    image: docker.n8n.io/n8nio/n8n:1.123.0",
         "    restart: unless-stopped",
         "    environment:",
         *env_block,
@@ -406,7 +408,7 @@ def generate_n8n_stack(
     if mode == "queue":
         lines.extend([
             "  n8n-worker:",
-            "    image: docker.n8n.io/n8nio/n8n:latest",
+            "    image: docker.n8n.io/n8nio/n8n:1.123.0",
             "    restart: unless-stopped",
             "    command: worker --concurrency=10",
             "    environment:",
@@ -425,7 +427,7 @@ def generate_n8n_stack(
     if proxy == "caddy":
         lines.extend([
             "  caddy:",
-            "    image: caddy:2-alpine",
+            "    image: caddy:2.8-alpine",
             "    restart: unless-stopped",
             "    ports:",
             "      - '80:80'",
