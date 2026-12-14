@@ -82,6 +82,77 @@ class TestFlowCostCLI(unittest.TestCase):
             self.assertIn("N8N_ENCRYPTION_KEY=", env)
             self.assertIn("flush_interval -1", caddy)
 
+    def test_8_json_updated_reads_dataset_version_without_hardcoding(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            stale_path = Path(tmp) / "stale.json"
+            stale_payload = dict(self.data)
+            stale_payload["dataset_version"] = "2026-11-30"
+            stale_payload.pop("updated", None)
+            stale_path.write_text(json.dumps(stale_payload), encoding="utf-8")
+
+            proc = subprocess.run(
+                [sys.executable, str(ROOT / "flow_cost_cli.py"), "--data", str(stale_path), "--compare", "zapier-professional", "--json"],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            self.assertEqual(json.loads(proc.stdout)["updated"], "2026-11-30")
+
+            list_path = Path(tmp) / "bare_list.json"
+            list_path.write_text(json.dumps(self.platforms), encoding="utf-8")
+            proc_list = subprocess.run(
+                [sys.executable, str(ROOT / "flow_cost_cli.py"), "--data", str(list_path), "--compare", "zapier-professional", "--json"],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            self.assertEqual(json.loads(proc_list.stdout)["updated"], "unknown")
+
+    def test_9_nonfinite_operands_and_budget_exit_2(self):
+        for bad_args in (
+            ["--runs", "10000", "--compare", "zapier-professional", "--budget-monthly-usd", "nan"],
+            ["--runs", "10000", "--steps", "nan", "--ai-steps", "nan", "--compare", "zapier-professional", "--budget-monthly-usd", "130", "--json"],
+            ["--runs", "inf", "--compare", "zapier-professional"],
+            ["--runs", "0", "--compare", "zapier-professional"],
+        ):
+            proc = subprocess.run([sys.executable, str(ROOT / "flow_cost_cli.py"), *bad_args], capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 2, msg=f"Expected exit 2 for {bad_args}, got {proc.returncode}")
+
+    def test_10_small_runs_not_clamped_to_100(self):
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "flow_cost_cli.py"), "--runs", "50", "--compare", "zapier-professional", "--budget-monthly-usd", "25", "--json"],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(proc.returncode, 0, msg=proc.stderr)
+        data = json.loads(proc.stdout)
+        self.assertEqual(data["results"][0]["units"], 400.0)
+        self.assertAlmostEqual(data["results"][0]["monthly_usd"], 19.99, places=2)
+
+    def test_11_power_automate_over_1m_daily_fails_budget_gate(self):
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "flow_cost_cli.py"), "--runs", "999600", "--steps", "25", "--ai-steps", "10", "--compare", "power-automate", "--budget-monthly-usd", "215", "--json"],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn("UNSUPPORTED CAPACITY", proc.stderr)
+        self.assertTrue(json.loads(proc.stdout)["results"][0]["exceeds_daily_cap"])
+
+    def test_12_gen_docker_refuses_overwrite_without_force_and_hides_redis_argv(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rc1 = cli.main(["--gen-docker", "--out-dir", tmp, "--mode", "queue"])
+            self.assertEqual(rc1, 0)
+            env1 = (Path(tmp) / ".env").read_text(encoding="utf-8")
+            dc1 = (Path(tmp) / "docker-compose.yml").read_text(encoding="utf-8")
+            self.assertNotIn("--requirepass", dc1)
+            self.assertIn("/tmp/redis.conf", dc1)
+            self.assertIn("N8N_PROXY_HOPS=1", dc1)
+            rc2 = cli.main(["--gen-docker", "--out-dir", tmp, "--mode", "queue"])
+            self.assertEqual(rc2, 2)
+            self.assertEqual((Path(tmp) / ".env").read_text(encoding="utf-8"), env1)
+            rc3 = cli.main(["--gen-docker", "--out-dir", tmp, "--mode", "queue", "--force"])
+            self.assertEqual(rc3, 0)
+            self.assertNotEqual((Path(tmp) / ".env").read_text(encoding="utf-8"), env1)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import secrets
 import sys
 from pathlib import Path
@@ -32,7 +33,7 @@ DEFAULT_DATA = Path(__file__).resolve().parent / "data" / "workflow-pricing-2026
 def load_platforms(data_path: Path = DEFAULT_DATA) -> Dict[str, Any]:
     raw = json.loads(data_path.read_text(encoding="utf-8"))
     if isinstance(raw, list):
-        return {"updated": "2026-12-12", "platforms": raw}
+        return {"updated": None, "platforms": raw}
     return raw
 
 
@@ -50,6 +51,33 @@ def fmt_int(v: float) -> str:
     return f"{int(round(v)):,}"
 
 
+def _require_finite(name: str, value: float, min_val: float, max_val: Optional[float] = None) -> float:
+    v = float(value)
+    if not math.isfinite(v):
+        raise ValueError(f"{name} must be a finite number (got {value!r}).")
+    if v < min_val:
+        raise ValueError(f"{name} must be >= {min_val} (got {v}).")
+    if max_val is not None and v > max_val:
+        raise ValueError(f"{name} must be <= {max_val} (got {v}).")
+    return v
+
+
+def _sanitize_domain(raw: str) -> str:
+    cleaned = re.sub(r"^https?://", "", str(raw or "").strip(), flags=re.I)
+    cleaned = re.sub(r"/.*$", "", cleaned)
+    cleaned = re.sub(r"[^a-zA-Z0-9.-]", "", cleaned)
+    return cleaned if ("." in cleaned and not cleaned.startswith(("-", "."))) else "n8n.yourdomain.com"
+
+
+def _sanitize_email(raw: str) -> str:
+    cleaned = re.sub(r"[^a-zA-Z0-9._%+\-@]", "", str(raw or "").strip())
+    if "@" in cleaned:
+        _, host = cleaned.split("@", 1)
+        if "." in host:
+            return cleaned
+    return "ops@yourdomain.com"
+
+
 def calc_platform_cost(
     p: Dict[str, Any],
     runs: float,
@@ -62,10 +90,10 @@ def calc_platform_cost(
     all_platforms: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     """Exact monthly USD workflow cost math — mirrors CalcRuns web engine bit-for-bit."""
-    runs = max(100.0, float(runs))
-    steps = max(1.0, float(steps))
-    ai_steps = max(0.0, float(ai_steps))
-    poll_triggers = max(0.0, float(poll_triggers))
+    runs = _require_finite("runs", runs, 1.0)
+    steps = _require_finite("steps", steps, 1.0)
+    ai_steps = _require_finite("ai_steps", ai_steps, 0.0)
+    poll_triggers = _require_finite("poll_triggers", poll_triggers, 0.0)
     price_key = "annual" if annual else "monthly"
     bu = p["billing_unit"]
     tiers = p["tiers"]
@@ -247,6 +275,7 @@ def calc_platform_cost(
         daily_actions = (runs / 30.0) * (steps + ai_steps + 1.0)
         units = daily_actions * 30.0
         unit_label = "monthly actions"
+        exceeds_daily_cap = daily_actions > float(tiers[-1]["max_runs"])
         if runs <= 15000 and daily_actions <= 40000:
             t = tiers[0]
         elif daily_actions <= 250000:
@@ -260,13 +289,14 @@ def calc_platform_cost(
             "category": p.get("category", ""),
             "units": units,
             "unit_label": unit_label,
-            "tier_spec": t["spec"],
+            "tier_spec": t["spec"] + (" (exceeds 1M/day cap)" if exceeds_daily_cap else ""),
             "software_usd": round(total, 2),
             "ops_usd": 0.0,
             "monthly_usd": round(total, 2),
             "annual_usd": round(total * 12.0, 2),
             "cost_per_1k_runs": round((total / runs) * 1000.0, 4),
-            "note": "Attended user" if total == 15.0 else "Unattended bot",
+            "exceeds_daily_cap": exceeds_daily_cap,
+            "note": "Exceeds 1M/day cap — enterprise quote required" if exceeds_daily_cap else ("Attended user" if total == 15.0 else "Unattended bot"),
         }
 
     total, spec = pick_tier(runs, tiers, p.get("overage_per_unit", 0.0))
@@ -296,6 +326,8 @@ def generate_n8n_stack(
     prune_days: int = 7,
 ) -> Dict[str, str]:
     """Generate hardened production n8n docker-compose.yml, cryptographic .env, and Caddyfile locally."""
+    domain = _sanitize_domain(domain)
+    email = _sanitize_email(email)
     enc_key = secrets.token_hex(24)
     pg_pass = secrets.token_hex(16)
     redis_pass = secrets.token_hex(16)
@@ -319,6 +351,7 @@ def generate_n8n_stack(
         "      - N8N_HOST=${N8N_DOMAIN}",
         "      - N8N_PORT=5678",
         "      - N8N_PROTOCOL=https",
+        *(["      - N8N_PROXY_HOPS=1"] if proxy != "none" else []),
         "      - WEBHOOK_URL=https://${N8N_DOMAIN}/",
         "      - GENERIC_TIMEZONE=${GENERIC_TIMEZONE}",
         "      - TZ=${TZ}",
@@ -374,7 +407,10 @@ def generate_n8n_stack(
             "    restart: unless-stopped",
             "    environment:",
             "      - REDISCLI_AUTH=${REDIS_PASSWORD}",
-            "    command: ['sh', '-c', 'exec redis-server --appendonly yes --requirepass \"$$REDISCLI_AUTH\"']",
+            "    command:",
+            "      - sh",
+            "      - -c",
+            "      - 'umask 077 && printf \"requirepass %s\\n\" \"$$REDISCLI_AUTH\" > /tmp/redis.conf && exec redis-server /tmp/redis.conf --appendonly yes'",
             "    volumes:",
             "      - redis_storage:/data",
             "    healthcheck:",
@@ -501,6 +537,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--budget-monthly-usd", type=float, default=None, help="CI gate: exit 2 if any matched platform exceeds this monthly USD budget")
     parser.add_argument("--gen-docker", action="store_true", help="Generate production n8n docker-compose.yml, .env & Caddyfile")
     parser.add_argument("--out-dir", type=Path, default=None, help="Write --gen-docker files to this directory instead of stdout")
+    parser.add_argument("--force", action="store_true", help="Allow --gen-docker --out-dir to overwrite existing files (rotates .env secrets!)")
     parser.add_argument("--domain", default="n8n.yourdomain.com", help="Public domain for --gen-docker")
     parser.add_argument("--email", default="ops@yourdomain.com", help="TLS email for --gen-docker")
     parser.add_argument("--tz", default="UTC", help="Timezone for --gen-docker")
@@ -519,16 +556,35 @@ def main(argv: Optional[List[str]] = None) -> int:
             proxy=args.proxy,
         )
         if args.out_dir:
+            existing = [fname for fname in files if (args.out_dir / fname).exists()]
+            if existing and not args.force:
+                print(
+                    f"Refusing to overwrite existing file(s) in {args.out_dir}: {', '.join(existing)} "
+                    "(overwriting .env rotates N8N_ENCRYPTION_KEY and database passwords). Pass --force to overwrite.",
+                    file=sys.stderr,
+                )
+                return 2
             args.out_dir.mkdir(parents=True, exist_ok=True)
             for fname, content in files.items():
                 (args.out_dir / fname).write_text(content, encoding="utf-8")
             print(f"Wrote {', '.join(files.keys())} to {args.out_dir}")
         elif args.json:
-            print(json.dumps(files, indent=2))
+            print(json.dumps(files, indent=2, allow_nan=False))
         else:
             for fname, content in files.items():
                 print(f"===== {fname} =====\n{content}")
         return 0
+
+    try:
+        _require_finite("--runs", args.runs, 1.0)
+        _require_finite("--steps", args.steps, 1.0)
+        _require_finite("--ai-steps", args.ai_steps, 0.0)
+        _require_finite("--poll", args.poll, 0.0)
+        if args.budget_monthly_usd is not None:
+            _require_finite("--budget-monthly-usd", args.budget_monthly_usd, 0.0)
+    except ValueError as exc:
+        print(f"INVALID INPUT: {exc}", file=sys.stderr)
+        return 2
 
     dataset = load_platforms(args.data)
     all_platforms = dataset["platforms"]
@@ -562,11 +618,19 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     rows.sort(key=lambda r: r["monthly_usd"])
 
+    dataset_updated = (
+        dataset.get("updated")
+        or dataset.get("dataset_version")
+        or dataset.get("snapshot_date")
+        or dataset.get("as_of")
+        or "unknown"
+    )
+
     if args.json:
         print(
             json.dumps(
                 {
-                    "updated": dataset.get("updated", "2026-12-12"),
+                    "updated": dataset_updated,
                     "source": "https://calcruns.com/workflow-pricing-2026-12.json",
                     "inputs": {
                         "runs": args.runs,
@@ -581,6 +645,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                     "results": rows,
                 },
                 indent=2,
+                allow_nan=False,
             )
         )
     else:
@@ -593,6 +658,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         print("\nInteractive calculator & visual Docker Compose builder: https://calcruns.com/")
 
     if args.budget_monthly_usd is not None:
+        cap_breaches = [r for r in rows if r.get("exceeds_daily_cap")]
+        if cap_breaches:
+            names = ", ".join(f"{b['slug']} ({fmt_int(b['units'] / 30.0)} actions/day > 1M modeled cap)" for b in cap_breaches)
+            print(f"\nBUDGET GATE FAILED (UNSUPPORTED CAPACITY): {names}", file=sys.stderr)
+            return 2
         breaches = [r for r in rows if r["monthly_usd"] > args.budget_monthly_usd]
         if breaches:
             names = ", ".join(f"{b['slug']} ({fmt_usd(b['monthly_usd'])}/mo)" for b in breaches)
